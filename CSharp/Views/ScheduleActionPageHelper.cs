@@ -163,6 +163,14 @@ internal static class ScheduleActionPageHelper
         }
 
         state.AddActivityLog(Strings.Get("Schedule_Cancelled"));
+
+        // キャンセルはこの時点で schedules.json に保存済み。Pico W への送信は、つながらないと
+        // HttpClient のタイムアウト（10 秒）まで待たされるので、その前に画面を更新して
+        // 押した直後に結果が見えるようにする。
+        refresh();
+
+        // 送信は画面を止めずに待つ（await 中も UI スレッドは空いている）。
+        // Pico W の応答で起動予定が書き換わることがあるので、送信後にもう一度画面を更新する。
         await state.SyncDevicesAsync(silent: true);
         refresh();
     }
