@@ -22,8 +22,20 @@ internal static class ScheduleActionPageHelper
         target.Text = string.Format(Strings.Get("Schedule_NextFormat"),
             actionLabel,
             next.DateTime.ToString("yyyy-MM-dd HH:mm"),
-            next.ScheduleType);
+            GetScheduleTypeLabel(next.ScheduleType));
     }
+
+    /// <summary>
+    /// 予定の種類の内部名（daily / weekly / onetime）を、設定カードと同じ画面用の名前（毎日 / 毎週 / 一回限り）にする。
+    /// 内部名は保存データや判定に使うので変えず、表示するときだけ置き換える（以前は内部名がそのまま「(daily)」と出ていた）。
+    /// </summary>
+    private static string GetScheduleTypeLabel(string scheduleType) => scheduleType switch
+    {
+        "daily" => Strings.Get("Schedule_DailyHeader"),
+        "weekly" => Strings.Get("Schedule_WeeklyHeader"),
+        "onetime" => Strings.Get("Schedule_OnetimeHeader"),
+        _ => scheduleType
+    };
 
     public static async Task<bool> SetDailyWithConflictCheckAsync(
         XamlRoot xamlRoot,
