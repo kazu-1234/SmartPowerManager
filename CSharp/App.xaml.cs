@@ -1,4 +1,4 @@
-﻿// v2.5.0
+﻿// v2.5.1
 
 using Microsoft.UI.Xaml;
 using SmartPowerManager.Services;
