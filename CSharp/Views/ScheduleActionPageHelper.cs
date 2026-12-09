@@ -7,6 +7,18 @@ namespace SmartPowerManager.Views;
 
 internal static class ScheduleActionPageHelper
 {
+    /// <summary>
+    /// 「次回予定をキャンセル」を続けて押したとき、この時間内の 2 回目以降は無視する。
+    /// 1 回押すと画面はすぐ次の予定に変わるので、ダブルクリックすると意図せず次の予定まで消えてしまうのを防ぐ。
+    /// </summary>
+    private const long CancelNextRepeatGuardMs = 1000;
+
+    /// <summary>
+    /// 種類（shutdown / restart）ごとの、最後にキャンセルを受け付けた時点（Environment.TickCount64 のミリ秒）。
+    /// DateTime.Now ではなく起動からの経過時間を使うのは、時計を戻したときに長く押せなくなるのを避けるため。
+    /// </summary>
+    private static readonly Dictionary<string, long> LastCancelNextAt = new();
+
     public static void RefreshNextSchedule(TextBlock target, ScheduleManager manager, string action)
     {
         var next = manager.GetNextEventForAction(action);
@@ -65,8 +77,7 @@ internal static class ScheduleActionPageHelper
         state.AddActivityLog(enabled
             ? $"毎日スケジュールを有効化: {hour:00}:{minute:00}"
             : "毎日スケジュールを無効化しました");
-        await state.SyncDevicesAsync(silent: true);
-        refresh();
+        await RefreshThenSyncAsync(state, refresh);
         return true;
     }
 
@@ -100,8 +111,7 @@ internal static class ScheduleActionPageHelper
 
         state.ScheduleManager.AddWeekly(action, weekday, hour, minute);
         state.AddActivityLog(Strings.Format("Schedule_AddedWeekly", AppConstants.WeekdaysJp[weekday], hour, minute));
-        await state.SyncDevicesAsync(silent: true);
-        refresh();
+        await RefreshThenSyncAsync(state, refresh);
     }
 
     public static async Task AddOnetimeAsync(
@@ -132,23 +142,28 @@ internal static class ScheduleActionPageHelper
 
         state.ScheduleManager.AddOnetime(action, dtStr);
         state.AddActivityLog(Strings.Format("Schedule_AddedOnetime", dtStr));
-        await state.SyncDevicesAsync(silent: true);
-        refresh();
+        await RefreshThenSyncAsync(state, refresh);
     }
 
     public static async Task QuickHoursLaterAsync(AppState state, string action, int hours, Action refresh)
     {
         state.ScheduleManager.AddOnetimeHoursLater(action, hours);
         state.AddActivityLog(Strings.Format("Schedule_QuickAdded", hours));
-        await state.SyncDevicesAsync(silent: true);
-        refresh();
+        await RefreshThenSyncAsync(state, refresh);
     }
 
     public static async Task CancelNextAsync(AppState state, string action, Action refresh)
     {
+        // 直前のキャンセルから間もない押下はダブルクリックとみなして無視する（UI スレッドだけで触るのでロック不要）
+        long now = Environment.TickCount64;
+        if (LastCancelNextAt.TryGetValue(action, out long last) && now - last < CancelNextRepeatGuardMs)
+            return;
+
         var next = state.ScheduleManager.GetNextEventForAction(action);
         if (next == null)
             return;
+
+        LastCancelNextAt[action] = now;
 
         PowerStateHelper.AbortPendingShutdown();
         state.ScheduleManager.ClearPendingAction();
@@ -163,14 +178,19 @@ internal static class ScheduleActionPageHelper
         }
 
         state.AddActivityLog(Strings.Get("Schedule_Cancelled"));
+        await RefreshThenSyncAsync(state, refresh);
+    }
 
-        // キャンセルはこの時点で schedules.json に保存済み。Pico W への送信は、つながらないと
-        // HttpClient のタイムアウト（10 秒）まで待たされるので、その前に画面を更新して
-        // 押した直後に結果が見えるようにする。
+    /// <summary>
+    /// 予定を変えた直後の画面更新と Pico W への送信。
+    /// 変更はこの時点で schedules.json に保存済み。Pico W への送信は、つながらないと
+    /// HttpClient のタイムアウト（10 秒）まで待たされるので、先に画面を更新して押した直後に結果を見せる。
+    /// 送信は await で待つが UI スレッドは止めない。Pico W の応答で起動予定が書き換わることがあるので、
+    /// 送信後にもう一度画面を更新する。
+    /// </summary>
+    private static async Task RefreshThenSyncAsync(AppState state, Action refresh)
+    {
         refresh();
-
-        // 送信は画面を止めずに待つ（await 中も UI スレッドは空いている）。
-        // Pico W の応答で起動予定が書き換わることがあるので、送信後にもう一度画面を更新する。
         await state.SyncDevicesAsync(silent: true);
         refresh();
     }

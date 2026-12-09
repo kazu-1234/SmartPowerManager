@@ -93,8 +93,7 @@ public sealed partial class UpcomingSchedulePanel : UserControl
         }
 
         _state.AddActivityLog($"予定をスキップ/削除: {entry.Description} {entry.DateTimeText}");
-        await _state.SyncDevicesAsync(silent: true);
-        NotifySchedulesChanged();
+        await RefreshThenSyncAsync();
     }
 
     private async void RemoveAllButton_Click(object sender, RoutedEventArgs e)
@@ -129,7 +128,18 @@ public sealed partial class UpcomingSchedulePanel : UserControl
         }
 
         _state.AddActivityLog($"スケジュールをすべて削除: {entry.Description}");
-        await _state.SyncDevicesAsync(silent: true);
+        await RefreshThenSyncAsync();
+    }
+
+    /// <summary>
+    /// 削除・スキップは保存済みなので、Pico W への送信（つながらないと最大 10 秒）を待たずに先に画面を更新する。
+    /// Pico W の応答で起動予定が書き換わることがあるので、送信後にもう一度更新する。
+    /// </summary>
+    private async Task RefreshThenSyncAsync()
+    {
+        NotifySchedulesChanged();
+        if (_state != null)
+            await _state.SyncDevicesAsync(silent: true);
         NotifySchedulesChanged();
     }
 
