@@ -7,7 +7,12 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+                <!-- スイッチの見た目（押している間の表示をなくしたもの）。標準の後に読み込む -->
+                <ResourceDictionary Source="ms-appx:///Styles/ToggleSwitchStyles.xaml" />
             </ResourceDictionary.MergedDictionaries>
+
+            <!-- 全部のスイッチ（設定・情報画面を含む）の既定の見た目にする。Style を個別に指定するスイッチは、その Style の BasedOn で同じものを使う -->
+            <Style TargetType="ToggleSwitch" BasedOn="{StaticResource AppToggleSwitchStyle}" />
 
             <!-- BlueShift / Auto Dark Mode と同値のコンテンツ最大幅 -->
             <x:Double x:Key="PageContentMaxWidth">1000</x:Double>
@@ -234,7 +239,8 @@
                 <Setter Property="Template" Value="{StaticResource DangerHoverButtonTemplate}" />
             </Style>
 
-            <Style x:Key="ScheduleToggleSwitchStyle" TargetType="ToggleSwitch">
+            <!-- BasedOn: Style を明示したスイッチには上の既定の Style が効かないため、押している間の表示をなくした見た目を引き継ぐ -->
+            <Style x:Key="ScheduleToggleSwitchStyle" TargetType="ToggleSwitch" BasedOn="{StaticResource AppToggleSwitchStyle}">
                 <!-- 幅 44 で位置を固定。内部 154 は各スケジュール Page の ToggleSwitchThemeMinWidth=0 で落とす（Style.Resources は WinUI 非対応） -->
                 <Setter Property="MinWidth" Value="44" />
                 <Setter Property="MaxWidth" Value="44" />
