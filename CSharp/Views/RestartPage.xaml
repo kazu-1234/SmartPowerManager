@@ -10,8 +10,59 @@
         <x:Double x:Key="ToggleSwitchThemeMinWidth">0</x:Double>
     </Page.Resources>
     <shared:PageScrollHost>
+        <!--
+            ウィンドウ幅による配置の切り替え。AdaptiveTrigger は、VisualStateGroups を Page の中身の一番外側
+            （ここでは PageScrollHost）に付けたときだけ働く。以前は内側の ScheduleSplitGrid に付けていたため一度も切り替わらず、
+            どの幅でも左右 2 列のままだった（2026-12-09 に幅 1280 / 960 で表示して確認）。
+            Narrow にも幅 0 以上のトリガーを付ける。トリガーの無い状態は自動では選ばれないため。
+        -->
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup x:Name="SplitStates">
+                <VisualState x:Name="Wide">
+                    <VisualState.StateTriggers>
+                        <AdaptiveTrigger MinWindowWidth="{StaticResource ScheduleSplitWideMinWindowWidth}" />
+                    </VisualState.StateTriggers>
+                    <VisualState.Setters>
+                        <Setter Target="LeftColumn.(Grid.Row)" Value="0" />
+                        <Setter Target="LeftColumn.(Grid.Column)" Value="0" />
+                        <Setter Target="LeftColumn.(Grid.ColumnSpan)" Value="1" />
+                        <Setter Target="RightColumn.(Grid.Row)" Value="0" />
+                        <Setter Target="RightColumn.(Grid.Column)" Value="1" />
+                        <Setter Target="RightColumn.(Grid.ColumnSpan)" Value="1" />
+                        <Setter Target="BottomRow.Height" Value="0" />
+                        <!-- 状態カードを横 1 行にする: 次回予定 | 監視（右に区切り線） | キャンセル -->
+                        <Setter Target="NextSchedulePanel.(Grid.ColumnSpan)" Value="1" />
+                        <Setter Target="MonitorGroup.(Grid.Row)" Value="0" />
+                        <Setter Target="MonitorGroup.(Grid.Column)" Value="1" />
+                        <Setter Target="MonitorGroup.(Grid.ColumnSpan)" Value="1" />
+                        <Setter Target="MonitorGroup.BorderThickness" Value="{StaticResource StatusMonitorWideBorderThickness}" />
+                        <Setter Target="MonitorGroup.Padding" Value="{StaticResource StatusMonitorWidePadding}" />
+                        <Setter Target="MonitorGroup.Margin" Value="{StaticResource StatusZeroThickness}" />
+                        <Setter Target="MonitorTitleText.HorizontalAlignment" Value="Right" />
+                        <Setter Target="MonitorStatusText.HorizontalAlignment" Value="Right" />
+                        <Setter Target="CancelNextButton.(Grid.Row)" Value="0" />
+                        <Setter Target="CancelNextButton.Margin" Value="{StaticResource StatusZeroThickness}" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Narrow">
+                    <VisualState.StateTriggers>
+                        <AdaptiveTrigger MinWindowWidth="0" />
+                    </VisualState.StateTriggers>
+                    <VisualState.Setters>
+                        <Setter Target="LeftColumn.(Grid.Row)" Value="0" />
+                        <Setter Target="LeftColumn.(Grid.Column)" Value="0" />
+                        <Setter Target="LeftColumn.(Grid.ColumnSpan)" Value="2" />
+                        <Setter Target="RightColumn.(Grid.Row)" Value="1" />
+                        <Setter Target="RightColumn.(Grid.Column)" Value="0" />
+                        <Setter Target="RightColumn.(Grid.ColumnSpan)" Value="2" />
+                        <Setter Target="BottomRow.Height" Value="Auto" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
         <Grid x:Name="PageRoot" Style="{StaticResource PageBaseContentGridStyle}">
             <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
@@ -21,40 +72,77 @@
                        Text="再起動"
                        Style="{StaticResource PageTitleTextStyle}" />
 
+            <!--
+                状態カード: 読むもの（次回予定・監視の状態）を、入力する「スケジュール設定」から分けてページの上に置く。
+                幅が広いとき（Wide）は横 1 行、狭いときは「次回予定」の下に区切り線を引いて「監視・キャンセル」を 2 段目に置く。
+                XAML に書いた値が狭いときの配置で、Wide の VisualState（このページの一番上にある）が広いときの配置に切り替える。
+            -->
+            <Border x:Name="StatusCard"
+                    Grid.Row="1"
+                    Style="{StaticResource StatusCardBorderStyle}">
+                <Grid x:Name="StatusGrid" ColumnSpacing="{StaticResource StatusCardColumnSpacing}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" MinWidth="0" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel x:Name="NextSchedulePanel"
+                                Grid.Row="0"
+                                Grid.Column="0"
+                                Grid.ColumnSpan="3"
+                                Spacing="{StaticResource StatusTextLineSpacing}"
+                                VerticalAlignment="Center">
+                        <TextBlock Text="次回再起動予定" Style="{StaticResource CardFormTitleStyle}" />
+                        <TextBlock x:Name="NextScheduleText" Style="{StaticResource NextScheduleTextStyle}" />
+                    </StackPanel>
+
+                    <!-- 監視グループ。区切り線は狭いときは上、広いときは右に引く -->
+                    <Border x:Name="MonitorGroup"
+                            Grid.Row="1"
+                            Grid.Column="0"
+                            Grid.ColumnSpan="3"
+                            Style="{StaticResource StatusDividerGroupStyle}"
+                            BorderThickness="{StaticResource StatusMonitorNarrowBorderThickness}"
+                            Padding="{StaticResource StatusMonitorNarrowPadding}"
+                            Margin="{StaticResource StatusMonitorNarrowMargin}">
+                        <StackPanel Orientation="Horizontal"
+                                    Spacing="{StaticResource StatusItemSpacing}"
+                                    HorizontalAlignment="Left">
+                            <StackPanel x:Name="MonitorTextPanel" Spacing="{StaticResource StatusTextLineSpacing}" VerticalAlignment="Center">
+                                <TextBlock x:Name="MonitorTitleText" Text="スケジュール監視" Style="{StaticResource CardFormTitleStyle}" />
+                                <TextBlock x:Name="MonitorStatusText"
+                                           Style="{StaticResource CardDescriptionTextStyle}"
+                                           Text="監視中" />
+                            </StackPanel>
+                            <ToggleSwitch x:Name="MonitorToggle"
+                                          Style="{StaticResource ScheduleToggleSwitchStyle}"
+                                          ToolTipService.ToolTip="スケジュール監視の有効／無効"
+                                          Toggled="MonitorToggle_Toggled" />
+                        </StackPanel>
+                    </Border>
+
+                    <Button x:Name="CancelNextButton"
+                            Grid.Row="1"
+                            Grid.Column="2"
+                            Content="次回予定をキャンセル"
+                            Style="{StaticResource SecondaryActionButtonStyle}"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            Margin="{StaticResource StatusCancelNarrowMargin}"
+                            Click="CancelNextButton_Click" />
+                </Grid>
+            </Border>
+
             <Grid x:Name="ScheduleSplitGrid"
-                  Grid.Row="1"
+                  Grid.Row="2"
                   ColumnSpacing="12"
                   RowSpacing="12"
                   VerticalAlignment="Top">
-                <VisualStateManager.VisualStateGroups>
-                    <VisualStateGroup x:Name="SplitStates">
-                        <VisualState x:Name="Wide">
-                            <VisualState.StateTriggers>
-                                <AdaptiveTrigger MinWindowWidth="1100" />
-                            </VisualState.StateTriggers>
-                            <VisualState.Setters>
-                                <Setter Target="LeftColumn.(Grid.Row)" Value="0" />
-                                <Setter Target="LeftColumn.(Grid.Column)" Value="0" />
-                                <Setter Target="LeftColumn.(Grid.ColumnSpan)" Value="1" />
-                                <Setter Target="RightColumn.(Grid.Row)" Value="0" />
-                                <Setter Target="RightColumn.(Grid.Column)" Value="1" />
-                                <Setter Target="RightColumn.(Grid.ColumnSpan)" Value="1" />
-                                <Setter Target="BottomRow.Height" Value="0" />
-                            </VisualState.Setters>
-                        </VisualState>
-                        <VisualState x:Name="Narrow">
-                            <VisualState.Setters>
-                                <Setter Target="LeftColumn.(Grid.Row)" Value="0" />
-                                <Setter Target="LeftColumn.(Grid.Column)" Value="0" />
-                                <Setter Target="LeftColumn.(Grid.ColumnSpan)" Value="2" />
-                                <Setter Target="RightColumn.(Grid.Row)" Value="1" />
-                                <Setter Target="RightColumn.(Grid.Column)" Value="0" />
-                                <Setter Target="RightColumn.(Grid.ColumnSpan)" Value="2" />
-                                <Setter Target="BottomRow.Height" Value="Auto" />
-                            </VisualState.Setters>
-                        </VisualState>
-                    </VisualStateGroup>
-                </VisualStateManager.VisualStateGroups>
 
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="1.4*" MinWidth="0" />
@@ -68,163 +156,117 @@
                 <StackPanel x:Name="LeftColumn" Spacing="0">
                     <TextBlock Text="スケジュール設定" Style="{StaticResource SettingsSectionHeaderFirstStyle}" />
                     <Border x:Name="LeftCard" Style="{StaticResource ScheduleCardBorderStyle}">
-                        <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="*" />
-                                <RowDefinition Height="*" />
-                                <RowDefinition Height="*" />
-                                <RowDefinition Height="*" />
-                                <RowDefinition Height="Auto" MinHeight="72" />
-                                <RowDefinition Height="*" />
-                            </Grid.RowDefinitions>
-
-                            <Grid Grid.Row="0">
+                        <ContentControl HorizontalContentAlignment="Stretch"
+                                        VerticalContentAlignment="Stretch"
+                                        HorizontalAlignment="Stretch"
+                                        VerticalAlignment="Stretch">
+                            <!-- 4 行を同じ高さ（*）で割り、行の高さをそろえる。順番は クイック → 毎日 → 毎週 → 一回限り（3 画面共通） -->
+                            <Grid>
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="*" />
-                                    <RowDefinition Height="Auto" />
-                                </Grid.RowDefinitions>
-                                <Grid Style="{StaticResource ScheduleFormRowStyle}"
-                                      ColumnSpacing="10"
-                                      VerticalAlignment="Center">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" MinWidth="0" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <StackPanel Spacing="2" VerticalAlignment="Center">
-                                        <TextBlock Text="スケジュール監視" Style="{StaticResource CardFormTitleStyle}" />
-                                        <TextBlock x:Name="MonitorStatusText"
-                                                   Style="{StaticResource CardDescriptionTextStyle}"
-                                                   Text="監視中" />
-                                    </StackPanel>
-                                    <StackPanel Grid.Column="1" Style="{StaticResource FormRowStackPanelStyle}">
-                                        <ToggleSwitch x:Name="MonitorToggle"
-                                                      Style="{StaticResource ScheduleToggleSwitchStyle}"
-                                                      ToolTipService.ToolTip="スケジュール監視の有効／無効"
-                                                      Toggled="MonitorToggle_Toggled" />
-                                    </StackPanel>
-                                </Grid>
-                                <Border Grid.Row="1" Style="{StaticResource ScheduleRowDividerStyle}" />
-                            </Grid>
-
-                            <Grid Grid.Row="1">
-                                <Grid.RowDefinitions>
                                     <RowDefinition Height="*" />
-                                    <RowDefinition Height="Auto" />
-                                </Grid.RowDefinitions>
-                                <Grid Style="{StaticResource ScheduleFormRowStyle}"
-                                      ColumnSpacing="10"
-                                      VerticalAlignment="Center">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" MinWidth="0" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Text="クイック設定：x時間後" Style="{StaticResource CardFormTitleStyle}" VerticalAlignment="Center" />
-                                    <StackPanel Grid.Column="1" Style="{StaticResource FormRowStackPanelStyle}">
-                                        <Button Content="1h" Style="{StaticResource QuickActionButtonStyle}" Click="QuickButton_Click" Tag="1" />
-                                        <Button Content="3h" Style="{StaticResource QuickActionButtonStyle}" Click="QuickButton_Click" Tag="3" />
-                                        <Button Content="6h" Style="{StaticResource QuickActionButtonStyle}" Click="QuickButton_Click" Tag="6" />
-                                        <Button Content="9h" Style="{StaticResource QuickActionButtonStyle}" Click="QuickButton_Click" Tag="9" />
-                                        <Button Content="12h" Style="{StaticResource QuickActionButtonStyle}" Click="QuickButton_Click" Tag="12" />
-                                    </StackPanel>
-                                </Grid>
-                                <Border Grid.Row="1" Style="{StaticResource ScheduleRowDividerStyle}" />
-                            </Grid>
-
-                            <Grid Grid.Row="2">
-                                <Grid.RowDefinitions>
                                     <RowDefinition Height="*" />
-                                    <RowDefinition Height="Auto" />
-                                </Grid.RowDefinitions>
-                                <Grid Style="{StaticResource ScheduleFormRowStyle}"
-                                      ColumnSpacing="10"
-                                      VerticalAlignment="Center">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" MinWidth="0" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Text="毎日スケジュール" Style="{StaticResource CardFormTitleStyle}" VerticalAlignment="Center" />
-                                    <StackPanel Grid.Column="1" Style="{StaticResource FormRowStackPanelStyle}">
-                                        <views:CompactTimeInput x:Name="DailyTimeInput" TimeChanged="DailyTimeInput_TimeChanged" />
-                                        <ToggleSwitch x:Name="DailyToggle"
-                                                      Style="{StaticResource ScheduleToggleSwitchStyle}"
-                                                      ToolTipService.ToolTip="毎日スケジュールの有効／無効"
-                                                      Toggled="DailyToggle_Toggled" />
-                                    </StackPanel>
-                                </Grid>
-                                <Border Grid.Row="1" Style="{StaticResource ScheduleRowDividerStyle}" />
-                            </Grid>
-
-                            <Grid Grid.Row="3">
-                                <Grid.RowDefinitions>
                                     <RowDefinition Height="*" />
-                                    <RowDefinition Height="Auto" />
                                 </Grid.RowDefinitions>
-                                <Grid Style="{StaticResource ScheduleFormRowStyle}"
-                                      ColumnSpacing="10"
-                                      VerticalAlignment="Center">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" MinWidth="0" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Text="毎週スケジュールを追加" Style="{StaticResource CardFormTitleStyle}" VerticalAlignment="Center" />
-                                    <StackPanel Grid.Column="1" Style="{StaticResource FormRowStackPanelStyle}">
-                                        <ComboBox x:Name="WeeklyWeekdayBox"
-                                                  Style="{StaticResource CompactComboBoxWeekdayStyle}"
-                                                  Width="74"
-                                                  MinWidth="74"
-                                                  MaxWidth="74" />
-                                        <views:CompactTimeInput x:Name="WeeklyTimeInput" />
-                                        <Button Content="追加" Style="{StaticResource ScheduleAddButtonStyle}" Click="AddWeeklyButton_Click" />
-                                    </StackPanel>
-                                </Grid>
-                                <Border Grid.Row="1" Style="{StaticResource ScheduleRowDividerStyle}" />
-                            </Grid>
 
-                                <Grid Grid.Row="4">
+                                <Grid Grid.Row="0">
                                     <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
                                         <RowDefinition Height="Auto" />
                                     </Grid.RowDefinitions>
                                     <Grid Style="{StaticResource ScheduleFormRowStyle}"
                                           ColumnSpacing="10"
-                                          VerticalAlignment="Center"
-                                          Padding="0,8">
+                                          VerticalAlignment="Center">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*" MinWidth="0" />
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Text="一回限り" Style="{StaticResource CardFormTitleStyle}" VerticalAlignment="Center" />
-                                        <StackPanel Grid.Column="1"
-                                                    Style="{StaticResource FormRowStackPanelStyle}"
-                                                    VerticalAlignment="Center">
-                                            <views:CompactDateTimeInput x:Name="OnetimeDateTimeInput" />
-                                            <Button Content="追加"
-                                                    Style="{StaticResource ScheduleAddButtonStyle}"
-                                                    VerticalAlignment="Center"
-                                                    Click="AddOnetimeButton_Click" />
+                                        <TextBlock Text="クイック設定：x時間後"
+                                                   Style="{StaticResource CardFormTitleStyle}"
+                                                   VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="1" Style="{StaticResource QuickActionPanelStyle}">
+                                            <Button Content="1h" Style="{StaticResource QuickActionButtonStyle}" Click="QuickButton_Click" Tag="1" />
+                                            <Button Content="3h" Style="{StaticResource QuickActionButtonStyle}" Click="QuickButton_Click" Tag="3" />
+                                            <Button Content="6h" Style="{StaticResource QuickActionButtonStyle}" Click="QuickButton_Click" Tag="6" />
+                                            <Button Content="9h" Style="{StaticResource QuickActionButtonStyle}" Click="QuickButton_Click" Tag="9" />
+                                            <Button Content="12h" Style="{StaticResource QuickActionButtonStyle}" Click="QuickButton_Click" Tag="12" />
                                         </StackPanel>
                                     </Grid>
                                     <Border Grid.Row="1" Style="{StaticResource ScheduleRowDividerStyle}" />
                                 </Grid>
 
-                            <Grid Grid.Row="5" Style="{StaticResource ScheduleFormRowStyle}"
-                                  ColumnSpacing="10"
-                                  VerticalAlignment="Center">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" MinWidth="0" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Spacing="2" VerticalAlignment="Center">
-                                    <TextBlock Text="次回再起動予定" Style="{StaticResource CardFormTitleStyle}" />
-                                    <TextBlock x:Name="NextScheduleText" Style="{StaticResource CardDescriptionTextStyle}" />
-                                </StackPanel>
-                                <StackPanel Grid.Column="1" Style="{StaticResource FormRowStackPanelStyle}">
-                                    <Button Content="次回予定をキャンセル"
-                                            Style="{StaticResource SecondaryActionButtonStyle}"
-                                            Click="CancelNextButton_Click" />
-                                </StackPanel>
+                                <Grid Grid.Row="1">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <Grid Style="{StaticResource ScheduleFormRowStyle}"
+                                          ColumnSpacing="10"
+                                          VerticalAlignment="Center">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" MinWidth="0" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="毎日スケジュール"
+                                                   Style="{StaticResource CardFormTitleStyle}"
+                                                   VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="1" Style="{StaticResource FormRowStackPanelStyle}">
+                                            <views:CompactTimeInput x:Name="DailyTimeInput" TimeChanged="DailyTimeInput_TimeChanged" />
+                                            <ToggleSwitch x:Name="DailyToggle"
+                                                          Style="{StaticResource ScheduleToggleSwitchStyle}"
+                                                          ToolTipService.ToolTip="毎日スケジュールの有効／無効"
+                                                          Toggled="DailyToggle_Toggled" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <Border Grid.Row="1" Style="{StaticResource ScheduleRowDividerStyle}" />
+                                </Grid>
+
+                                <!-- 毎週: ラベルを上、入力を下（右寄せ） -->
+                                <Grid Grid.Row="2">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <Grid Style="{StaticResource ScheduleStackedFormRowStyle}"
+                                          VerticalAlignment="Center">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Text="毎週スケジュールを追加"
+                                                   Style="{StaticResource CardFormTitleStyle}" />
+                                        <StackPanel Grid.Row="1" Style="{StaticResource FormRowStackPanelStyle}">
+                                            <ComboBox x:Name="WeeklyWeekdayBox"
+                                                  Style="{StaticResource CompactComboBoxWeekdayStyle}"
+                                                  Width="74"
+                                                  MinWidth="74"
+                                                  MaxWidth="74" />
+                                            <views:CompactTimeInput x:Name="WeeklyTimeInput" />
+                                            <Button Content="追加" Style="{StaticResource ScheduleAddButtonStyle}" Click="AddWeeklyButton_Click" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <Border Grid.Row="1" Style="{StaticResource ScheduleRowDividerStyle}" />
+                                </Grid>
+
+                                <!-- 一回限り: ラベルを上、年月日・時分・追加を下に横 1 列（最後の行なので区切り線なし） -->
+                                <Grid Grid.Row="3"
+                                      Style="{StaticResource ScheduleStackedFormRowStyle}"
+                                      VerticalAlignment="Center">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Text="一回限り"
+                                               Style="{StaticResource CardFormTitleStyle}" />
+                                    <StackPanel Grid.Row="1" Style="{StaticResource FormRowStackPanelStyle}">
+                                        <views:CompactDateTimeInput x:Name="OnetimeDateTimeInput" />
+                                        <Button Content="追加"
+                                                Style="{StaticResource ScheduleAddButtonStyle}"
+                                                Click="AddOnetimeButton_Click" />
+                                    </StackPanel>
+                                </Grid>
                             </Grid>
-                        </Grid>
+                        </ContentControl>
                     </Border>
                 </StackPanel>
 

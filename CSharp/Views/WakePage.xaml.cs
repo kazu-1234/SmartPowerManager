@@ -20,7 +20,8 @@ public sealed partial class WakePage : Page, ISchedulePage
     public WakePage()
     {
         InitializeComponent();
-        SchedulePageFillLayout.Attach(this, LeftCard, RightCard, syncLeftAndRightHeights: false);
+        // 「デバイス同期」を上の状態カードへ移し、左カードはほかの画面と同じ 4 行になったので、左右の高さをそろえる
+        SchedulePageFillLayout.Attach(this, LeftCard, RightCard);
         CompactComboBoxHelper.Attach(WeeklyWeekdayBox);
         ToggleSwitchClickHelper.ProtectFromParentCapture(DailyToggle);
     }

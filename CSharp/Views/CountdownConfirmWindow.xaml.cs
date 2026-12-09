@@ -14,7 +14,10 @@ public sealed partial class CountdownConfirmWindow : Window
 {
     private const int CountdownSeconds = 60;
     private const int WindowWidth = 480;
-    private const int WindowHeight = 400;
+    // 窓全体の高さ（AppWindow.Resize に渡す物理ピクセル）。タイトルバーを本文と一体にしたことで、
+    // OS のタイトルバー（約 32）より高い WinUI の TitleBar（48）が本文側に入るため、100% 表示での差 16 を足して本文の高さをほぼ以前と同じに保つ。
+    // 拡大表示で残る差は、カウントダウンの数字（Viewbox で自動縮小）が吸収する
+    private const int WindowHeight = 416;
 
     private readonly TaskCompletionSource<bool> _tcs = new();
     private readonly DispatcherTimer _timer;
@@ -25,6 +28,10 @@ public sealed partial class CountdownConfirmWindow : Window
     private bool _cancelled;
     private bool _closing;
     private OverlappedPresenter? _presenter;
+
+    // タイトルバーを本文と一体にする共通部（メイン画面と同じ）。テーマが変わったときのボタンの色合わせもこれが行い、
+    // 窓が閉じたら自分でイベントの登録を外す
+    private readonly TitleBarThemeHelper _titleBarThemeHelper;
 
     public Task<bool> Result => _tcs.Task;
 
@@ -42,6 +49,7 @@ public sealed partial class CountdownConfirmWindow : Window
         string label = action == AppConstants.ActionShutdown ? "シャットダウン" : "再起動";
         string titleSuffix = isPreview ? " [プレビュー]" : string.Empty;
         Title = $"{label}確認{titleSuffix}";
+        AppTitleBar.Title = Title;
         TitleText.Text = Title;
         MessageText.Text = $"{triggerLabel} の{label}まであと";
         ExecuteNowButton.Content = $"今すぐ{label}";
@@ -49,6 +57,8 @@ public sealed partial class CountdownConfirmWindow : Window
         PreviewHintText.Visibility = isPreview ? Visibility.Visible : Visibility.Collapsed;
 
         ThemeService.ApplyThemeToElement(RootGrid);
+        // 窓を表示する（ConfigureAlwaysOnTopWindow）前に、タイトルバーを本文側へ広げる設定を済ませておく
+        _titleBarThemeHelper = new TitleBarThemeHelper(this, RootGrid, AppTitleBar);
         ConfigureAlwaysOnTopWindow();
 
         _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };

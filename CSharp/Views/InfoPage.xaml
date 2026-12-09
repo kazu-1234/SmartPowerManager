@@ -26,6 +26,16 @@
 
                 <InfoBar x:Name="UpdateInfoBar" IsOpen="False" IsClosable="True" HorizontalAlignment="Stretch" />
 
+                <!-- 更新があるときだけ出るカード。「更新を確認」の結果のすぐ下に置き、左に状態・右にボタン（ほかのカードと同じ形） -->
+                <controls:SettingsCard x:Name="InstallUpdateCard" Visibility="Collapsed">
+                    <controls:SettingsCard.Header>
+                        <TextBlock x:Name="InstallStatusText" TextWrapping="Wrap" />
+                    </controls:SettingsCard.Header>
+                    <Button x:Name="InstallUpdateButton"
+                            x:Uid="Info_InstallUpdate"
+                            Style="{StaticResource PrimaryActionButtonStyle}" />
+                </controls:SettingsCard>
+
                 <controls:SettingsCard x:Name="AutoUpdateToggleCard">
                     <controls:SettingsCard.Header>
                         <StackPanel Spacing="4" MinWidth="0">
@@ -36,23 +46,12 @@
                     <ToggleSwitch x:Name="AutoUpdateToggle" />
                 </controls:SettingsCard>
 
-                <controls:SettingsCard x:Name="InstallUpdateCard" Visibility="Collapsed">
-                    <controls:SettingsCard.Description>
-                        <StackPanel Spacing="8">
-                            <TextBlock x:Name="InstallStatusText" TextWrapping="Wrap" />
-                            <Button x:Name="InstallUpdateButton"
-                                    x:Uid="Info_InstallUpdate"
-                                    Style="{StaticResource PrimaryActionButtonStyle}" />
-                        </StackPanel>
-                    </controls:SettingsCard.Description>
-                </controls:SettingsCard>
-
                 <TextBlock x:Uid="Info_SectionDisclaimer" Style="{StaticResource SettingsSectionHeaderStyle}" />
                 <controls:SettingsCard>
                     <controls:SettingsCard.Description>
                         <StackPanel Spacing="8">
                             <TextBlock x:Uid="Info_AboutDescription" Style="{StaticResource CardDescriptionTextStyle}" />
-                            <TextBlock x:Uid="Info_DisclaimerText" TextWrapping="Wrap" Opacity="0.75" FontSize="12" />
+                            <TextBlock x:Uid="Info_DisclaimerText" Style="{StaticResource CardDescriptionTextStyle}" />
                         </StackPanel>
                     </controls:SettingsCard.Description>
                 </controls:SettingsCard>

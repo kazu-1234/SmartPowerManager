@@ -18,6 +18,49 @@
             <x:Double x:Key="CompactComboBoxYearWidth">78</x:Double>
             <x:Double x:Key="CompactComboBoxWeekdayWidth">74</x:Double>
 
+            <!-- ===== 画面デザイン（v2.5.0）で調整しそうな値 ===== -->
+            <!-- スケジュール一覧: 種別ラベル・日時の文字と、削除アイコンの大きさ（BlueShift と同じ 12 / 16） -->
+            <x:Double x:Key="ScheduleListBadgeFontSize">12</x:Double>
+            <x:Double x:Key="ScheduleListMetaFontSize">12</x:Double>
+            <x:Double x:Key="ScheduleListIconFontSize">16</x:Double>
+            <!-- 種別ラベルの幅。「シャットダウン」が収まり、日時の列の左端がそろう幅 -->
+            <x:Double x:Key="ScheduleListBadgeWidth">88</x:Double>
+            <!-- 一覧の 2 つの削除ボタンの間隔。押し間違えにくいよう、以前の 2 から広げた -->
+            <x:Double x:Key="ScheduleListActionSpacing">8</x:Double>
+            <!-- クイック設定 1h〜12h のボタン幅（同じ幅で並べ、ひとまとまりの選択肢に見せる）と間隔 -->
+            <x:Double x:Key="QuickActionButtonWidth">52</x:Double>
+            <x:Double x:Key="QuickActionButtonSpacing">4</x:Double>
+            <!-- 一回限りの入力で、日付（年月日）と時刻（時分）の間だけ少し広げる量。ほかの間隔 4 に足して 8 になる -->
+            <Thickness x:Key="DateTimeGroupGapMargin">4,0,0,0</Thickness>
+            <!-- ラベルを上・入力を下に置く行（毎週・一回限り）の、ラベルと入力の間隔 -->
+            <x:Double x:Key="ScheduleStackedRowSpacing">8</x:Double>
+
+            <!-- 状態カード（次回予定・スケジュール監視）。幅が広いときは横 1 行、狭いときは 2 段にする -->
+            <Thickness x:Key="StatusCardPadding">20,14</Thickness>
+            <!-- 状態カードと下の「スケジュール設定」見出しの間（見出し自身の上余白 8 と合わせて 16） -->
+            <Thickness x:Key="StatusCardMargin">0,0,0,8</Thickness>
+            <x:Double x:Key="StatusCardColumnSpacing">24</x:Double>
+            <!-- 広い幅: 監視グループの右に縦の区切り線を引き、キャンセルボタンと分ける -->
+            <Thickness x:Key="StatusMonitorWideBorderThickness">0,0,1,0</Thickness>
+            <Thickness x:Key="StatusMonitorWidePadding">0,0,20,0</Thickness>
+            <!-- 狭い幅: 次回予定の下に横の区切り線を引き、その下に監視とキャンセルを並べる -->
+            <Thickness x:Key="StatusMonitorNarrowBorderThickness">0,1,0,0</Thickness>
+            <Thickness x:Key="StatusMonitorNarrowPadding">0,12,0,0</Thickness>
+            <Thickness x:Key="StatusMonitorNarrowMargin">0,12,0,0</Thickness>
+            <!-- 狭い幅のキャンセルボタン: 区切り線の分（12 + 線 1 + 12）だけ下げて、監視の行と縦位置をそろえる -->
+            <Thickness x:Key="StatusCancelNarrowMargin">0,25,0,0</Thickness>
+            <Thickness x:Key="StatusZeroThickness">0</Thickness>
+            <!-- 状態カードの中: 監視のラベルとスイッチの間、起動画面のラベルとボタンの間、ラベル 2 行の行間 -->
+            <x:Double x:Key="StatusItemSpacing">12</x:Double>
+            <x:Double x:Key="StatusWakeColumnSpacing">16</x:Double>
+            <x:Double x:Key="StatusTextLineSpacing">2</x:Double>
+
+            <!-- スケジュール系 3 画面を左右 2 列にするウィンドウ幅（これ未満は設定カードの下に一覧を置く 1 列）。AdaptiveTrigger 用 -->
+            <x:Double x:Key="ScheduleSplitWideMinWindowWidth">1100</x:Double>
+
+            <!-- 確認ウィンドウの本文の余白（上はタイトルバーのすぐ下なので狭め） -->
+            <Thickness x:Key="CountdownContentPadding">24,8,24,20</Thickness>
+
             <Style x:Key="PageHostScrollViewerStyle" TargetType="ScrollViewer">
                 <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
                 <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
@@ -62,8 +105,8 @@
                 <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
             </Style>
 
+            <!-- 説明文。文字の大きさは Caption の 12（BlueShift と同じ）。以前は 13 に上書きしていた -->
             <Style x:Key="CardDescriptionTextStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextBlockStyle}">
-                <Setter Property="FontSize" Value="13" />
                 <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
                 <Setter Property="TextWrapping" Value="Wrap" />
             </Style>
@@ -86,8 +129,9 @@
                 <Setter Property="HorizontalAlignment" Value="Left" />
             </Style>
 
-            <!-- 「追加」: Accent（青）維持、余白はキャンセルと同系、高さは CompactComboBox に合わせる -->
-            <Style x:Key="ScheduleAddButtonStyle" TargetType="Button" BasedOn="{StaticResource AccentButtonStyle}">
+            <!-- 「追加」: 通常の色のボタン（アクセント色は ToggleSwitch だけに使い、目立ち方がぶつからないようにする）。
+                 余白はキャンセルと同系、高さは CompactComboBox に合わせる -->
+            <Style x:Key="ScheduleAddButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
                 <Setter Property="Padding" Value="14,0" />
                 <Setter Property="MinWidth" Value="0" />
                 <Setter Property="MinHeight" Value="{ThemeResource ComboBoxMinHeight}" />
@@ -101,9 +145,69 @@
                 <Setter Property="HorizontalAlignment" Value="Left" />
             </Style>
 
+            <!-- クイック設定 1h〜12h: 同じ幅の固定ボタン。Padding 0 にすると高さが縮むので、高さは ComboBox に合わせて固定する -->
             <Style x:Key="QuickActionButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
-                <Setter Property="MinWidth" Value="44" />
-                <Setter Property="Padding" Value="12,8" />
+                <Setter Property="Width" Value="{StaticResource QuickActionButtonWidth}" />
+                <Setter Property="MinWidth" Value="0" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="MinHeight" Value="{ThemeResource ComboBoxMinHeight}" />
+                <Setter Property="Height" Value="{ThemeResource ComboBoxMinHeight}" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+            </Style>
+
+            <!--
+                マウスを乗せた・押したときに赤（危険な操作の色）になるボタンの見た目。
+                WinUI 3 の Style には Resources が無く、Style だけでは標準ボタンの「乗せたときの色」を差し替えられないため、
+                ContentPresenter 1 つだけの簡単なテンプレートを用意し、下の 2 つの Style で共用する。
+                背景・枠・角丸・余白は各 Style の値（TemplateBinding）をそのまま使い、状態ごとの色だけここで切り替える。
+            -->
+            <ControlTemplate x:Key="DangerHoverButtonTemplate" TargetType="Button">
+                <ContentPresenter x:Name="ContentPresenter"
+                                  Background="{TemplateBinding Background}"
+                                  BackgroundSizing="{TemplateBinding BackgroundSizing}"
+                                  BorderBrush="{TemplateBinding BorderBrush}"
+                                  BorderThickness="{TemplateBinding BorderThickness}"
+                                  CornerRadius="{TemplateBinding CornerRadius}"
+                                  Content="{TemplateBinding Content}"
+                                  ContentTemplate="{TemplateBinding ContentTemplate}"
+                                  ContentTransitions="{TemplateBinding ContentTransitions}"
+                                  Padding="{TemplateBinding Padding}"
+                                  Foreground="{TemplateBinding Foreground}"
+                                  HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                  VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                  AutomationProperties.AccessibilityView="Raw">
+                    <VisualStateManager.VisualStateGroups>
+                        <VisualStateGroup x:Name="CommonStates">
+                            <VisualState x:Name="Normal" />
+                            <VisualState x:Name="PointerOver">
+                                <VisualState.Setters>
+                                    <Setter Target="ContentPresenter.Background" Value="{ThemeResource SystemFillColorCriticalBackgroundBrush}" />
+                                    <Setter Target="ContentPresenter.BorderBrush" Value="{ThemeResource SystemFillColorCriticalBrush}" />
+                                    <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource SystemFillColorCriticalBrush}" />
+                                </VisualState.Setters>
+                            </VisualState>
+                            <VisualState x:Name="Pressed">
+                                <VisualState.Setters>
+                                    <Setter Target="ContentPresenter.Background" Value="{ThemeResource SystemFillColorCriticalBackgroundBrush}" />
+                                    <Setter Target="ContentPresenter.BorderBrush" Value="{ThemeResource SystemFillColorCriticalBrush}" />
+                                    <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource SystemFillColorCriticalBrush}" />
+                                    <!-- 押している間だけ少し薄くし、押したことが分かるようにする -->
+                                    <Setter Target="ContentPresenter.Opacity" Value="0.8" />
+                                </VisualState.Setters>
+                            </VisualState>
+                            <VisualState x:Name="Disabled">
+                                <VisualState.Setters>
+                                    <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource TextFillColorDisabledBrush}" />
+                                </VisualState.Setters>
+                            </VisualState>
+                        </VisualStateGroup>
+                    </VisualStateManager.VisualStateGroups>
+                </ContentPresenter>
+            </ControlTemplate>
+
+            <!-- 「起動スケジュールをすべてクリア」: ふだんは通常のボタン、マウスを乗せたときだけ赤くして影響の大きさを伝える -->
+            <Style x:Key="DangerHoverButtonStyle" TargetType="Button" BasedOn="{StaticResource SecondaryActionButtonStyle}">
+                <Setter Property="Template" Value="{StaticResource DangerHoverButtonTemplate}" />
             </Style>
 
             <Style x:Key="PatternListItemContainerStyle" TargetType="ListViewItem">
@@ -121,6 +225,13 @@
                 <Setter Property="Padding" Value="0" />
                 <Setter Property="HorizontalAlignment" Value="Center" />
                 <Setter Property="VerticalAlignment" Value="Center" />
+            </Style>
+
+            <!-- 一覧の「このスケジュールをすべて削除」: マウスを乗せたときだけ赤くし、「この回だけ削除」（上の Style のまま）と区別する。
+                 枠線は 0 にして、赤くなるのは文字（アイコン）と背景だけにする -->
+            <Style x:Key="DeleteAllIconButtonStyle" TargetType="Button" BasedOn="{StaticResource DeleteIconButtonStyle}">
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="Template" Value="{StaticResource DangerHoverButtonTemplate}" />
             </Style>
 
             <Style x:Key="ScheduleToggleSwitchStyle" TargetType="ToggleSwitch">
@@ -211,6 +322,80 @@
                 <Setter Property="Background" Value="{ThemeResource DividerStrokeColorDefaultBrush}" />
                 <Setter Property="Opacity" Value="0.5" />
                 <Setter Property="VerticalAlignment" Value="Bottom" />
+            </Style>
+
+            <!-- ラベルを上・入力を下（右寄せ）に置く行。毎週・一回限りは入力が多く、横 1 行ではラベルが押し出されるため -->
+            <Style x:Key="ScheduleStackedFormRowStyle" TargetType="Grid" BasedOn="{StaticResource ScheduleFormRowStyle}">
+                <Setter Property="RowSpacing" Value="{StaticResource ScheduleStackedRowSpacing}" />
+            </Style>
+
+            <!-- クイック設定のボタン列。同じ幅のボタンを詰めて並べる -->
+            <Style x:Key="QuickActionPanelStyle" TargetType="StackPanel" BasedOn="{StaticResource FormRowStackPanelStyle}">
+                <Setter Property="Spacing" Value="{StaticResource QuickActionButtonSpacing}" />
+            </Style>
+
+            <!-- ページ上部の状態カード（次回予定・監視・デバイス同期）。設定カードと同じ見た目で、余白だけ広め -->
+            <Style x:Key="StatusCardBorderStyle" TargetType="Border" BasedOn="{StaticResource ScheduleCardBorderStyle}">
+                <Setter Property="Padding" Value="{StaticResource StatusCardPadding}" />
+                <Setter Property="Margin" Value="{StaticResource StatusCardMargin}" />
+                <Setter Property="VerticalAlignment" Value="Top" />
+            </Style>
+
+            <!-- 状態カードの中の区切り線（監視グループの横・上に引く）。太さは画面の幅に応じて VisualState で切り替える -->
+            <Style x:Key="StatusDividerGroupStyle" TargetType="Border">
+                <Setter Property="BorderBrush" Value="{ThemeResource DividerStrokeColorDefaultBrush}" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+            </Style>
+
+            <!-- 次回予定の日時。いちばんよく見る情報なので一回り大きく（20・SemiBold）する -->
+            <Style x:Key="NextScheduleTextStyle" TargetType="TextBlock" BasedOn="{StaticResource SubtitleTextBlockStyle}">
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+
+            <!-- 一覧の種別ラベル。塗りつぶしをやめてアクセント色の枠と文字だけにし、一覧の中で目立ちすぎないようにする -->
+            <Style x:Key="ScheduleListBadgeBorderStyle" TargetType="Border">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderBrush" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="4" />
+                <Setter Property="Padding" Value="0,3" />
+                <Setter Property="Width" Value="{StaticResource ScheduleListBadgeWidth}" />
+                <Setter Property="HorizontalAlignment" Value="Left" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+            </Style>
+
+            <Style x:Key="ScheduleListBadgeTextStyle" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="{StaticResource ScheduleListBadgeFontSize}" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="Foreground" Value="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                <Setter Property="HorizontalAlignment" Value="Center" />
+                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            </Style>
+
+            <!-- 一覧の説明（1 行目）。収まらないときは末尾を「…」にする -->
+            <Style x:Key="ScheduleListTitleTextStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyStrongTextBlockStyle}">
+                <Setter Property="TextWrapping" Value="NoWrap" />
+                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            </Style>
+
+            <!-- 一覧の日時（2 行目）。Opacity で薄くするのをやめ、テーマの「補助の文字色」を使う -->
+            <Style x:Key="ScheduleListMetaTextStyle" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="{StaticResource ScheduleListMetaFontSize}" />
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+                <Setter Property="TextWrapping" Value="NoWrap" />
+                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            </Style>
+
+            <Style x:Key="ScheduleListIconStyle" TargetType="FontIcon">
+                <Setter Property="FontSize" Value="{StaticResource ScheduleListIconFontSize}" />
+                <Setter Property="FontFamily" Value="{ThemeResource SymbolThemeFontFamily}" />
+            </Style>
+
+            <!-- 注意の文字（確認ウィンドウのプレビュー表示）。ライトでもダークでも読める「注意」の色を使う -->
+            <Style x:Key="CautionTextStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextBlockStyle}">
+                <Setter Property="Foreground" Value="{ThemeResource SystemFillColorCautionBrush}" />
+                <Setter Property="TextWrapping" Value="Wrap" />
             </Style>
         </ResourceDictionary>
     </Application.Resources>
