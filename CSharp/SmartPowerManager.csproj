@@ -6,7 +6,7 @@
     <RootNamespace>SmartPowerManager</RootNamespace>
     <AssemblyName>SmartPowerManager</AssemblyName>
     <ApplicationIcon>Assets\app_icon.ico</ApplicationIcon>
-    <Version>2.5.3</Version>
+    <Version>2.5.4</Version>
     <!-- 配布（単一 exe・dotnet publish 時）に必要な WinUI unpackaged 設定 -->
     <SelfContained Condition="'$(PublishSingleFile)' == 'true'">true</SelfContained>
     <IncludeAllContentForSelfExtract Condition="'$(PublishSingleFile)' == 'true'">true</IncludeAllContentForSelfExtract>
