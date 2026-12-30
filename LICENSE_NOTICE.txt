@@ -1,20 +1,32 @@
-SmartPowerManager 使用許諾および免責事項
-========================================
+﻿SmartPowerManager
 
-本ソフトウェアをインストールまたは使用する前に、以下の内容をよくお読みください。
-「同意する」を選択した場合、本許諾および免責に同意したものとみなされます。
-
-1. ライセンス
-本ソフトウェアは MIT License のもとで提供されます。原文は同梱の LICENSE ファイルを参照してください。
-
-2. 免責事項
-本ソフトウェアは「現状有姿（AS IS）」で提供されます。商品性、特定目的への適合性、および権利非侵害を含む、明示または黙示を問わず一切の保証はありません。
-
-シャットダウン・再起動・Wake-on-LAN を含むスケジュール実行、およびデバイス連携機能の利用、または利用不能により生じたいかなる損害（データの損失、機器の故障、業務の中断、逸失利益、第三者への請求などを含みますがこれらに限りません）についても、開発者および著作権者は一切の責任を負いません。
-
-本ソフトウェアの使用はすべて自己責任で行ってください。
-
-3. バックグラウンド動作
-本ソフトウェアはウィンドウを閉じた後もバックグラウンドで動作することがあります。終了する場合は、トレイメニューまたは設定から終了してください。
+MIT License
 
 Copyright (c) 2026 kazu-1234
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+----
+本ソフトウェアは無保証です。使用はすべて自己責任で行ってください。
+使用により生じたいかなる損害についても、開発者は一切の責任を負いません。
+
+第三者の部品
+本ソフトウェアには第三者の部品が含まれます。各部品には、それぞれのライセンスが適用されます。
+内容はインストール先の licenses フォルダーにあります。
+Microsoftの部品には、Microsoftのライセンス条項が適用されます。
+インストールを続けると、これらの条件にも同意したものとみなされます。
